@@ -132,24 +132,30 @@ localStorage.setItem("orders", JSON.stringify(orders));
 }
 
 
-function studentLogin() {
 
-    let name = document.getElementById("studentName").value;
-    let usn = document.getElementById("studentUSN").value;
-    let dept = document.getElementById("studentDept").value;
+function studentLogin(event) {
+
+    if (event) {
+        event.preventDefault();
+    }
+
+    let name = document.getElementById("studentName").value.trim();
+    let usn = document.getElementById("studentUSN").value.trim();
+    let dept = document.getElementById("studentDept").value.trim();
 
     if (name === "" || usn === "" || dept === "") {
         alert("Please fill all the details!");
         return;
     }
 
-    document.getElementById("studentWelcome").innerText =
-        "Welcome, " + name + "! Happy ordering.";
+    sessionStorage.setItem("studentName", name);
+    sessionStorage.setItem("studentUSN", usn);
+    sessionStorage.setItem("studentDept", dept);
+    sessionStorage.setItem("studentLoggedIn", "true");
 
-    alert("Login successful!");
-
-    document.getElementById("login-section").style.display = "none";
+    window.location.href = "index.html";
 }
+
 
 function displayOrders() {
 
@@ -197,6 +203,7 @@ function displayOrders() {
 }
 
 
+
 function updateOrderStatus(index) {
 
     let orders = JSON.parse(localStorage.getItem("orders")) || [];
@@ -209,6 +216,31 @@ function updateOrderStatus(index) {
 
         orders[index].status = statuses[currentIndex + 1];
 
+        // Delete order after it is collected
+        if (orders[index].status === "Collected") {
+
+            let collectedToken = orders[index].token;
+
+            orders.splice(index, 1);
+
+            // Remove its notification record too
+            let notified = JSON.parse(
+                localStorage.getItem("notifiedOrders")
+            ) || [];
+
+            notified = notified.filter(function(token) {
+                return token !== collectedToken;
+            });
+
+            localStorage.setItem(
+                "notifiedOrders",
+                JSON.stringify(notified)
+            );
+
+            alert("Order collected successfully! Order details deleted.");
+
+        }
+
         localStorage.setItem("orders", JSON.stringify(orders));
 
         displayOrders();
@@ -220,6 +252,8 @@ function updateOrderStatus(index) {
     }
 
 }
+
+
 displayOrders();
 
 function trackOrder() {
@@ -287,4 +321,231 @@ function checkReadyOrders() {
 if (document.getElementById("tracking-section")) {
     checkReadyOrders();
     setInterval(checkReadyOrders, 3000);
+}
+
+// ==================================
+// STAFF AND ADMIN LOGIN
+// ==================================
+
+function staffLogin(event) {
+    event.preventDefault();
+
+    let email = document.getElementById("staffEmail").value.trim().toLowerCase();
+    let password = document.getElementById("staffPassword").value;
+
+    if (email === "staff@smartcanteen" && password === "456") {
+        sessionStorage.setItem("staffLoggedIn", "true");
+        window.location.href = "staff.html";
+    } else {
+        document.getElementById("staffLoginMessage").innerText =
+            "Incorrect staff email or password!";
+    }
+}
+
+
+function adminLogin(event) {
+    event.preventDefault();
+
+    let email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    let password = document.getElementById("adminPassword").value;
+
+    if (email === "admin@smartcanteen.com" && password === "123") {
+        sessionStorage.setItem("adminLoggedIn", "true");
+        window.location.href = "admin.html";
+    } else {
+        document.getElementById("adminLoginMessage").innerText =
+            "Incorrect admin email or password!";
+    }
+}
+
+
+function adminLogout() {
+    sessionStorage.removeItem("adminLoggedIn");
+    window.location.href = "admin-login.html";
+}
+
+
+// ==================================
+// FOOD AVAILABILITY MANAGEMENT
+// ==================================
+
+const canteenFoodItems = [
+    { name: "Veg Sandwich", price: 40 },
+    { name: "Masala Dosa", price: 50 },
+    { name: "Veg Fried Rice", price: 70 },
+    { name: "Tea", price: 15 }
+];
+
+
+function getFoodAvailability() {
+    return JSON.parse(localStorage.getItem("foodAvailability")) || {};
+}
+
+
+function applyFoodAvailability() {
+    let availability = getFoodAvailability();
+
+    let cards = document.querySelectorAll(".food-container .food-card");
+
+    cards.forEach(function(card) {
+        let heading = card.querySelector("h3");
+
+        if (!heading) return;
+
+        let foodName = heading.innerText.trim();
+
+        if (availability[foodName] === false) {
+            card.style.display = "none";
+        } else {
+            card.style.display = "block";
+        }
+    });
+}
+
+
+function displayFoodManagement() {
+    let container = document.getElementById("food-management-container");
+
+    if (!container) return;
+
+    let availability = getFoodAvailability();
+
+    container.innerHTML = "";
+
+    canteenFoodItems.forEach(function(food) {
+        let isAvailable = availability[food.name] !== false;
+
+        let card = document.createElement("div");
+        card.className = "food-card";
+
+        let heading = document.createElement("h3");
+        heading.innerText = food.name;
+
+        let price = document.createElement("p");
+        price.innerText = "Price: ₹" + food.price;
+
+        let status = document.createElement("p");
+        status.innerText = isAvailable ? "Available" : "Unavailable";
+
+        let button = document.createElement("button");
+        button.innerText = isAvailable ? "Turn OFF" : "Turn ON";
+
+        button.onclick = function() {
+            toggleFoodAvailability(food.name);
+        };
+
+        card.appendChild(heading);
+        card.appendChild(price);
+        card.appendChild(status);
+        card.appendChild(button);
+
+        container.appendChild(card);
+    });
+}
+
+
+function toggleFoodAvailability(foodName) {
+    let availability = getFoodAvailability();
+
+    availability[foodName] = availability[foodName] !== false ? false : true;
+
+    localStorage.setItem("foodAvailability", JSON.stringify(availability));
+
+    displayFoodManagement();
+
+    alert(foodName + (availability[foodName] ? " is now available." : " is now unavailable."));
+}
+
+
+// ==================================
+// ADMIN INCOMING ORDERS
+// ==================================
+
+function displayAdminOrders() {
+    let container = document.getElementById("admin-orders-container");
+
+    if (!container) return;
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    container.innerHTML = "";
+
+    if (orders.length === 0) {
+        container.innerText = "No incoming orders yet.";
+        return;
+    }
+
+    orders.forEach(function(order) {
+        let card = document.createElement("div");
+        card.className = "food-card";
+
+        let details = document.createElement("div");
+
+        details.innerText =
+            "Token: " + order.token +
+            "\nItems: " + order.items.map(function(item) {
+                return item.name + " - ₹" + item.price;
+            }).join(", ") +
+            "\nTotal: ₹" + order.total +
+            "\nPayment: " + order.payment +
+            "\nPayment Status: " + order.paymentStatus +
+            "\nOrder Status: " + order.status;
+
+        card.appendChild(details);
+        container.appendChild(card);
+    });
+}
+
+
+// ==================================
+// PAGE ACCESS AND INITIAL DISPLAY
+// ==================================
+
+if (window.location.pathname.endsWith("staff.html")) {
+    if (sessionStorage.getItem("staffLoggedIn") !== "true") {
+        window.location.href = "staff-login.html";
+    }
+}
+
+if (window.location.pathname.endsWith("admin.html")) {
+    if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.href = "admin-login.html";
+    }
+}
+
+applyFoodAvailability();
+displayFoodManagement();
+displayAdminOrders();
+
+// Refresh admin orders to show newly placed orders
+if (document.getElementById("admin-orders-container")) {
+    setInterval(displayAdminOrders, 3000);
+}
+
+// STUDENT DASHBOARD LOGIN CHECK
+
+if (
+    window.location.pathname.endsWith("index.html") ||
+    window.location.pathname.endsWith("/")
+) {
+    if (sessionStorage.getItem("studentLoggedIn") !== "true") {
+        window.location.href = "student-login.html";
+    } else {
+        let name = sessionStorage.getItem("studentName");
+
+        let welcome = document.getElementById("studentWelcome");
+
+        if (welcome) {
+            welcome.innerText =
+                "Welcome, " + name + "! Happy ordering.";
+        }
+    }
+}
+function studentLogout() {
+    sessionStorage.removeItem("studentLoggedIn");
+    sessionStorage.removeItem("studentName");
+    sessionStorage.removeItem("studentUSN");
+    sessionStorage.removeItem("studentDept");
+
+    window.location.href = "student-login.html";
 }

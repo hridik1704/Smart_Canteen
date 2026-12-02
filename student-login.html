@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - Smart Canteen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Canteen</h1>
+        <p>Student Login</p>
+    </header>
+
+    <section class="login-section">
+        <h2>Student Login</h2>
+
+        <form onsubmit="studentLogin(event)">
+            <input type="text" id="studentName"
+                   placeholder="Enter your name" required>
+
+            <input type="text" id="studentUSN"
+                   placeholder="Enter your USN" required>
+
+            <input type="text" id="studentDept"
+                   placeholder="Enter your department" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="studentLoginMessage"></p>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

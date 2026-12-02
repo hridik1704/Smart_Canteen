@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Canteen - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Canteen - Admin Dashboard</h1>
+        <nav>
+            <a href="index.html">Student Page</a>
+            <a href="staff-login.html">Staff Login</a>
+            <button onclick="adminLogout()">Logout</button>
+        </nav>
+    </header>
+
+    <section>
+        <h2>Incoming Orders</h2>
+        <div id="admin-orders-container">
+            Loading orders...
+        </div>
+    </section>
+
+    <section>
+        <h2>Manage Food Availability</h2>
+        <p>Turn food items ON when available and OFF when unavailable.</p>
+
+        <div id="food-management-container">
+            Loading food items...
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

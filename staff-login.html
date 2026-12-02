@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - Smart Canteen</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Canteen</h1>
+        <p>Staff Login</p>
+    </header>
+
+    <section class="login-section">
+        <h2>Staff Login</h2>
+
+        <form onsubmit="staffLogin(event)">
+            <label for="staffEmail">Email ID</label>
+            <input type="text" id="staffEmail"
+                   placeholder="Enter staff email" required>
+
+            <label for="staffPassword">Password</label>
+            <input type="password" id="staffPassword"
+                   placeholder="Enter password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="staffLoginMessage"></p>
+        <p><a href="admin-login.html">Go to Admin Login</a></p>
+        <p><a href="index.html">Back to Student Page</a></p>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
